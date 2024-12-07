@@ -1,23 +1,16 @@
-use std::{
-    collections::{HashMap, HashSet},
-    fs::File,
-    io::{self, BufRead},
-    path::Path,
-};
+mod file_reader;
 
-fn read_file_as_lists(file_path: &str) -> io::Result<Vec<String>> {
-    let file = File::open(file_path)?;
-    let reader = io::BufReader::new(file);
-    let lines: Vec<String> = reader.lines().collect::<Result<_, _>>()?;
-    Ok(lines)
+fn is_safe(report: &Vec<i32>) -> bool {
+    
+    false
 }
 
-fn process_line(line: &str) -> u32 {
+fn process_line(line: &Vec<i32>) -> u32 {
     0
 }
 
 fn part1(path_to_puzzle_input: &str) -> u32 {
-    match read_file_as_lists(path_to_puzzle_input) {
+    match file_reader::read_file_as_lists_of_i32(path_to_puzzle_input) {
         Ok(lines) => lines.into_iter().map(|line| process_line(&line)).sum(),
         Err(err) => {
             eprintln!("Error reading file: {}", err);
@@ -45,14 +38,24 @@ mod test {
     
     use rstest::rstest;
 
-    use crate::{part1, part2};
-
+    use crate::{part1, part2, is_safe};
+    
+    
+    
     #[test]
     fn should_return_correct_sum_for_part_1 () {
        
         let some_result = part1("resources/test_part_1.txt");
 
-        assert_eq!(some_result, 0);
+        assert_eq!(some_result, 2);
+    }
+
+    #[test]
+    fn should_return_true_when_report_is_safe () {
+
+        let actual = is_safe(&vec![7,6,4,2,1]);
+
+        assert_eq!(actual, true);
     }
 
     // #[test]

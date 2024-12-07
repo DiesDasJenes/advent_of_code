@@ -1,17 +1,29 @@
 mod file_reader;
 
 fn is_safe(report: &Vec<i32>) -> bool {
+    let mut iter = report.iter().peekable();
     
-    false
-}
+    let initial_orientation:bool = report.get(0) < report.get(1);  // True is ascending
 
-fn process_line(line: &Vec<i32>) -> u32 {
-    0
+    while let Some(current) = iter.next() {
+        if let Some(next) = iter.peek() {
+            if current == *next {
+                return false;
+            }
+            if current.abs_diff(**next) > 3 {
+                return false;
+            }
+            if (*current < **next) != initial_orientation {
+                return false;
+            }
+        } 
+    }
+    true
 }
 
 fn part1(path_to_puzzle_input: &str) -> u32 {
     match file_reader::read_file_as_lists_of_i32(path_to_puzzle_input) {
-        Ok(lines) => lines.into_iter().map(|line| process_line(&line)).sum(),
+        Ok(reports) => reports.into_iter().filter(|report| is_safe(&report)).count() as u32,
         Err(err) => {
             eprintln!("Error reading file: {}", err);
             0
@@ -36,26 +48,72 @@ fn main() {
 #[cfg(test)]
 mod test {
     
-    use rstest::rstest;
-
     use crate::{part1, part2, is_safe};
     
-    
-    
     #[test]
-    fn should_return_correct_sum_for_part_1 () {
+    fn should_return_correct_sum_for_test_puzzle_input_part_one () {
        
         let some_result = part1("resources/test_part_1.txt");
-
+    
         assert_eq!(some_result, 2);
     }
-
+    
     #[test]
-    fn should_return_true_when_report_is_safe () {
+    fn should_return_safe_when_report_is_decreasing_within_limit () {
 
         let actual = is_safe(&vec![7,6,4,2,1]);
 
         assert_eq!(actual, true);
+    }
+
+    #[test]
+    fn should_return_safe_when_report_is_ascending_within_limit() {
+
+        let actual = is_safe(&vec![1,3,6,7,9]);
+
+        assert_eq!(actual, true);
+    }
+    
+    
+    #[test]
+    fn should_return_unsafe_when_ascending_step_is_higher_than_three() {
+
+        let actual = is_safe(&vec![1,2,7,8,9]);
+
+        assert_eq!(actual, false);
+    }
+
+    #[test]
+    fn should_return_unsafe_when_descending_step_is_higher_than_three() {
+
+        let actual = is_safe(&vec![10,9,8,7,1]);
+
+        assert_eq!(actual, false);
+    }
+
+    #[test]
+    fn should_return_unsafe_without_decrease_or_increase () {
+
+        let actual = is_safe(&vec![19,20,19,18,16,13,16,16]);
+
+        assert_eq!(actual, false);
+    }
+
+    #[test]
+    fn should_return_unsafe_without_decrease_or_increase_from_the_start () {
+
+        let actual = is_safe(&vec![7,7,4,2,1]);
+
+        assert_eq!(actual, false);
+    }
+    
+
+    #[test]
+    fn should_return_unsafe_without_decrease_and_increase_in_report () {
+
+        let actual = is_safe(&vec![1,3,2,4,5]);
+
+        assert_eq!(actual, false);
     }
 
     // #[test]

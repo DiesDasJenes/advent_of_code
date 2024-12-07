@@ -29,8 +29,6 @@ pub(crate) fn read_file_as_lists_of_i32(file_path: &str) -> io::Result<Vec<Vec<i
 #[cfg(test)]
 mod test {
 
-    use rstest::rstest;
-
     use super::*;
 
     #[test]

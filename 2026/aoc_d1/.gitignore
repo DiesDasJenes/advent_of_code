@@ -31,4 +31,4 @@ build/
 
 ### VS Code ###
 .vscode/
-/src/main/resources/riddle_input_part1.txt
+/src/main/resources/input.txt

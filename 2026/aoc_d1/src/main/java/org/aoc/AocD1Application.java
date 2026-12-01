@@ -1,47 +1,38 @@
 package org.aoc;
 
-import java.util.*;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-@SpringBootApplication
 public class AocD1Application {
 
+	private static final Comparator<Map.Entry<Long, Long>> BY_COUNT =
+			Map.Entry.<Long, Long>comparingByValue().thenComparing(Map.Entry.comparingByKey());
+
 	static long solvePart1(List<String> input) {
-		var map = new HashMap<Long, Long>();
-		collectOccurrenceCounts(input, map);
-
-		List<Map.Entry<Long, Long>> highestToLowest = map.entrySet().stream()
-				.sorted(Map.Entry.<Long, Long>comparingByValue().reversed())
-				.toList();
-
-
-		return highestToLowest.get(0).getKey() * highestToLowest.get(1).getKey() * highestToLowest.get(2).getKey();
+		return productOfFirstThree(countOccurrences(input), BY_COUNT.reversed());
 	}
 
 	static long solvePart2(List<String> input) {
-		var map = new HashMap<Long, Long>();
-		collectOccurrenceCounts(input, map);
-
-		List<Map.Entry<Long, Long>> lowestToHighest = map.entrySet().stream()
-				.sorted(Map.Entry.comparingByValue())
-				.toList();
-
-
-		return lowestToHighest.get(0).getKey() * lowestToHighest.get(1).getKey() * lowestToHighest.get(2).getKey();
+		return productOfFirstThree(countOccurrences(input), BY_COUNT);
 	}
 
-	private static void collectOccurrenceCounts(List<String> input, HashMap<Long, Long> map) {
-		for (String line : input) {
-			Long n = Long.parseLong(line);
-			map.merge(n, 1L, Long::sum);
-		}
+	private static Map<Long, Long> countOccurrences(List<String> input) {
+		return input.stream()
+				.collect(Collectors.groupingBy(Long::parseLong, Collectors.counting()));
 	}
 
-	static void main(String[] args) {
-		SpringApplication.run(AocD1Application.class, args);
+	private static long productOfFirstThree(Map<Long, Long> counts, Comparator<Map.Entry<Long, Long>> order) {
+		return counts.entrySet().stream()
+				.sorted(order)
+				.limit(3)
+				.mapToLong(Map.Entry::getKey)
+				.reduce(1, Math::multiplyExact);
+	}
 
-		List<String> input = InputReader.readLines("riddle_input_part1.txt");
+	static void main() {
+		List<String> input = InputReader.readLines("input.txt");
 		System.out.println("Part 1: " + solvePart1(input));
 		System.out.println("Part 2: " + solvePart2(input));
 	}

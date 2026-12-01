@@ -1,0 +1,3 @@
+[tools]
+gradle = "9.9.3"
+java = "temurin-25"

@@ -3,32 +3,40 @@ package org.aoc;
 public class AocD8Application {
 
   static String solvePart1(PuzzleInput input) {
-    return getPassword(
-        input, createPassword(input.passwordStart(), input.passwordLength(), input.seed()));
+    return findPassword(input.seed(), input.passwordStart(), input.passwordLength());
   }
 
-  private static StringBuilder createPassword(long passwordStart, long passwordLength, String seed) {
-    StringBuilder result = new StringBuilder().append(seed);
-    int stepCounter = 0;
-
-    do {
-      String substring = result.substring(stepCounter, (2*stepCounter) + 1);
-      StringBuilder reversed = new StringBuilder().append(substring).reverse();
-      result.append(reversed);
-      stepCounter++;
-    } while (result.length() < passwordStart + passwordLength);
-    return result;
+  static String findPassword(String seed, long passwordStart, long passwordLength) {
+    StringBuilder password = new StringBuilder();
+    long firstPosition = passwordStart - 1;
+    for (long offset = 0; offset < passwordLength; offset++) {
+      password.append(charAt(seed, firstPosition + offset));
+    }
+    return password.toString();
   }
 
-  private static String getPassword(PuzzleInput input, StringBuilder result) {
-    return result.substring(input.passwordStart()-1, input.passwordStart()-1 + input.passwordLength());
+  static char charAt(String seed, long position) {
+    long seedLength = seed.length();
+
+    while (position >= seedLength) {
+      long step = 0;
+      while (blockStart(step + 1, seedLength) <= position) {
+        step++;
+      }
+      long indexInBlock = position - blockStart(step, seedLength);
+      position = 2 * step - indexInBlock;
+    }
+
+    return seed.charAt((int) position);
+  }
+
+  static long blockStart(long step, long seedLength) {
+    return seedLength + step * (step + 1) / 2;
   }
 
   static String solvePart2(PuzzleInput input) {
     long passwordStart = input.passwordStart() + 100000000000000L;
-    int seedLength = input.seed().length();
-
-    return "";
+    return findPassword(input.seed(), passwordStart, input.passwordLength());
   }
 
   static void main() {

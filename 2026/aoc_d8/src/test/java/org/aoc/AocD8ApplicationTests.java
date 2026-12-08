@@ -15,7 +15,6 @@ class AocD8ApplicationTests {
 		assertEquals("dceacbed", AocD8Application.solvePart1(puzzleInput));
 	}
 
-	@Disabled("TODO: fill in example and expected answer")
 	@Test
 	void part2() {
 		PuzzleInput puzzleInput = new PuzzleInput("abcde", 60, 8);

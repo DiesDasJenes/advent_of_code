@@ -57,9 +57,9 @@ fn is_safe_with_dampener(report: &Vec<i32>) -> bool {
         return false;
     }
     let mut is_corrected: bool = false;
-    let mut safe: bool = true;
+    let mut safe: bool = false;
     let initial_orientation: Orientation = orientation(report);
-    let mut corrected_unsafe_report = Vec::new();
+    let mut corrected_unsafe_report = report.clone();
 
     if initial_orientation == Orientation::Unordered {
         corrected_unsafe_report = correct_orientation(report);
